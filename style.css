@@ -1,69 +1,56 @@
 
 * {
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
 }
 
 body {
   font-family: Arial, sans-serif;
-  background: #eef2f8;
-  color: #1e293b;
-  min-height: 100vh;
+  background: #eef2ff;
+  color: #172554;
+  padding: 18px;
 }
 
-.header {
-  background: linear-gradient(135deg, #101c3a, #174ea6);
-  color: white;
+header {
   text-align: center;
-  padding: 35px 15px;
-  border-radius: 0 0 25px 25px;
+  background: linear-gradient(135deg, #1d4ed8, #4338ca);
+  color: white;
+  padding: 28px 15px;
+  border-radius: 18px;
+  margin-bottom: 20px;
 }
 
-.header h1 {
-  font-size: 27px;
+header h1 {
+  font-size: 25px;
   margin-bottom: 8px;
 }
 
-.header p {
-  font-size: 14px;
-  color: #dbeafe;
-}
-
-.header .creator {
-  margin-top: 12px;
-  color: #facc15;
-  font-size: 13px;
-  font-weight: bold;
+header p {
   letter-spacing: 3px;
 }
 
-.container {
-  width: 100%;
+main {
   max-width: 650px;
-  margin: 25px auto;
-  padding: 0 15px;
+  margin: auto;
 }
 
-.panel {
+section {
   background: white;
   padding: 22px;
-  border-radius: 18px;
-  box-shadow: 0 5px 20px rgba(0,0,0,0.07);
-  margin-bottom: 20px;
+  border-radius: 16px;
+  margin-bottom: 18px;
+  box-shadow: 0 5px 18px #00000012;
 }
 
-.panel h2 {
-  font-size: 21px;
-  margin-bottom: 20px;
-  color: #153b75;
+h2 {
+  margin-bottom: 12px;
 }
 
 label {
   display: block;
   font-weight: bold;
-  margin: 15px 0 7px;
-  font-size: 14px;
+  margin: 16px 0 7px;
 }
 
 input, select, textarea {
@@ -71,42 +58,35 @@ input, select, textarea {
   padding: 13px;
   border: 1px solid #cbd5e1;
   border-radius: 10px;
-  font-size: 15px;
-  background: #fff;
-  color: #1e293b;
+  font-size: 16px;
+  background: white;
 }
 
 textarea {
-  resize: vertical;
   min-height: 120px;
+  resize: vertical;
 }
 
 button {
   border: none;
-  background: #1764d1;
-  color: white;
-  padding: 14px;
   border-radius: 10px;
+  padding: 13px 16px;
+  background: #2563eb;
+  color: white;
   font-size: 15px;
   font-weight: bold;
   cursor: pointer;
+  margin-top: 12px;
 }
 
 button:active {
-  opacity: 0.8;
+  opacity: .8;
 }
 
-#generateBtn {
+#buatSoal {
   width: 100%;
-  margin-top: 22px;
-  background: linear-gradient(135deg, #1764d1, #123b80);
-}
-
-#status {
-  margin-top: 15px;
-  text-align: center;
-  font-size: 14px;
-  color: #475569;
+  background: #16a34a;
+  margin-top: 20px;
 }
 
 .ujian-header {
@@ -117,230 +97,105 @@ button:active {
 }
 
 #timer {
-  background: #e0edff;
-  color: #174ea6;
-  padding: 10px 13px;
+  color: #dc2626;
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+#daftarNomor {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+  padding: 10px;
+  background: #eff6ff;
   border-radius: 10px;
+  margin-top: 8px;
+}
+
+#daftarNomor button {
+  margin: 0;
+  padding: 10px;
+}
+
+#nomorSoal {
+  margin-top: 25px;
+  color: #2563eb;
   font-weight: bold;
 }
 
-#infoSoal {
-  color: #64748b;
-  margin-top: 5px;
+#pertanyaan {
+  margin: 14px 0;
+  line-height: 1.5;
 }
 
-.progress {
-  height: 8px;
-  background: #e2e8f0;
-  border-radius: 20px;
-  margin: 20px 0;
-  overflow: hidden;
+#pilihan {
+  display: grid;
+  gap: 10px;
 }
 
-#progressBar {
-  height: 100%;
-  width: 0%;
-  background: #1764d1;
-  transition: width 0.3s;
+#pilihan button {
+  text-align: left;
+  background: #f1f5f9;
+  color: #172554;
+  border: 2px solid #cbd5e1;
 }
 
-.nomor-soal {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 22px;
-}
-
-.nomor-tombol {
-  width: 38px;
-  height: 38px;
-  padding: 0;
-  background: #e2e8f0;
-  color: #334155;
-  border-radius: 8px;
-}
-
-.nomor-tombol.aktif {
-  background: #1764d1;
-  color: white;
-}
-
-.nomor-tombol.terjawab {
-  background: #16a34a;
-  color: white;
-}
-
-.soal-area h3 {
-  font-size: 18px;
-  line-height: 1.6;
-  margin-bottom: 18px;
-}
-
-.pilihan {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  margin-bottom: 10px;
-  cursor: pointer;
-}
-
-.pilihan input {
-  width: auto;
-  accent-color: #1764d1;
-}
-
-.pilihan:has(input:checked) {
-  border-color: #1764d1;
-  background: #eff6ff;
+#pilihan button.terpilih {
+  background: #dbeafe;
+  border-color: #2563eb;
 }
 
 .navigasi {
   display: flex;
-  gap: 10px;
-  margin-top: 25px;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
 }
 
 .navigasi button {
   flex: 1;
 }
 
-.secondary {
-  background: #64748b;
+#selesaiUjian {
+  background: #dc2626;
 }
 
-#hasilNilai {
-  font-size: 28px;
+#status {
+  margin-top: 12px;
+  text-align: center;
   font-weight: bold;
-  color: #1764d1;
-  margin: 15px 0;
 }
 
 #pembahasan {
-  margin: 20px 0;
+  margin-top: 18px;
   line-height: 1.6;
-}
-
-#ulangBtn {
-  width: 100%;
-  margin-top: 15px;
 }
 
 footer {
   text-align: center;
   padding: 20px;
   color: #64748b;
-  font-size: 12px;
-}
-
-[hidden] {
-  display: none !important;
-}
-
-@media (max-width: 400px) {
-  .header h1 {
-    font-size: 23px;
-  }
-
-  .panel {
-    padding: 17px;
-  }
-
-  .navigasi button {
-    font-size: 13px;
-  }
-}
-
-/* =================================
-   MENU NAVIGASI NOMOR SOAL
-================================= */
-
-.ujian-header {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding-right: 5px;
-}
-
-.menu-nomor-wrapper {
-  position: relative;
-  flex-shrink: 0;
-}
-
-#menuNomorBtn {
-  width: 45px;
-  height: 45px;
-  padding: 0;
-  border-radius: 12px;
-  background: #174ea6;
-  color: white;
-  font-size: 25px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.panel-nomor {
-  position: absolute;
-  top: 53px;
-  right: 0;
-  width: 190px;
-  max-height: 300px;
-  overflow-y: auto;
-  padding: 13px;
-  background: white;
-  border: 1px solid #dbe3ef;
-  border-radius: 13px;
-  box-shadow: 0 8px 25px rgba(0,0,0,0.18);
-  z-index: 1000;
-}
-
-.panel-nomor h4 {
-  margin-bottom: 12px;
-  color: #174ea6;
-  font-size: 14px;
-}
-
-.panel-nomor .nomor-soal {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 7px;
-  margin: 0;
-}
-
-.panel-nomor .nomor-tombol {
-  width: 100%;
-  height: 36px;
-  padding: 0;
-  border-radius: 8px;
-  background: #e2e8f0;
-  color: #334155;
   font-size: 13px;
 }
 
-.panel-nomor .nomor-tombol.aktif {
-  background: #1764d1;
-  color: white;
-}
-
-.panel-nomor .nomor-tombol.terjawab {
-  background: #16a34a;
-  color: white;
-}
-
-.panel-nomor .nomor-tombol.aktif.terjawab {
-  background: #1764d1;
-  color: white;
-}
-
-#menuNomorBtn:active {
-  transform: scale(0.95);
-}
-
 [hidden] {
   display: none !important;
+}
+
+@media (max-width: 420px) {
+  body {
+    padding: 10px;
+  }
+
+  section {
+    padding: 16px;
+  }
+
+  .ujian-header {
+    align-items: flex-start;
+  }
+
+  .navigasi button {
+    min-width: 100%;
+  }
 }
