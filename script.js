@@ -1,499 +1,305 @@
 
-document.addEventListener("DOMContentLoaded", function () {
+const API_URL = "https://small-salad-8282.usernastargaming123.workers.dev/api/generate";
 
-  // ==================================
-  // KONFIGURASI
-  // ==================================
+let daftarSoal = [];
+let nomorAktif = 0;
+let jawabanUser = [];
+let waktu = 0;
+let intervalTimer = null;
 
-  const API_URL =
-    "https://small-salad-8282.usernastargaming123.workers.dev/api/generate";
+const beranda = document.getElementById("beranda");
+const halamanUjian = document.getElementById("halamanUjian");
+const halamanHasil = document.getElementById("halamanHasil");
 
-  const $ = id => document.getElementById(id);
+const tombolBuat = document.getElementById("buatSoal");
+const statusTeks = document.getElementById("status");
 
-  // ==================================
-  // ELEMEN HTML
-  // ==================================
+tombolBuat.addEventListener("click", buatSoalAI);
 
-  const persiapan = $("persiapan");
-  const ujian = $("ujian");
-  const hasilPanel = $("hasilPanel");
+async function buatSoalAI() {
+  const mapel = document.getElementById("mataPelajaran").value.trim();
+  const kelas = document.getElementById("kelas").value;
+  const jumlah = Number(document.getElementById("jumlahSoal").value);
+  const materi = document.getElementById("kisiKisi").value.trim();
 
-  const jenjang = $("jenjang");
-  const kelas = $("kelas");
-  const mapel = $("mapel");
-  const jumlah = $("jumlah");
-  const kisiKisi = $("kisiKisi");
-
-  const generateBtn = $("generateBtn");
-  const status = $("status");
-
-  const judulUjian = $("judulUjian");
-  const infoSoal = $("infoSoal");
-  const timer = $("timer");
-  const progressBar = $("progressBar");
-
-  const pertanyaan = $("pertanyaan");
-  const pilihan = $("pilihan");
-
-  const nomorSoal = $("nomorSoal");
-  const menuNomorBtn = $("menuNomorBtn");
-  const panelNomor = $("panelNomor");
-
-  const sebelumnya = $("sebelumnya");
-  const berikutnya = $("berikutnya");
-  const ulangBtn = $("ulangBtn");
-
-  // ==================================
-  // PEMERIKSAAN ELEMEN
-  // ==================================
-
-  const elemenWajib = {
-    persiapan, ujian, hasilPanel, jenjang, kelas,
-    mapel, jumlah, kisiKisi, generateBtn, status,
-    judulUjian, infoSoal, timer, progressBar,
-    pertanyaan, pilihan, nomorSoal, menuNomorBtn,
-    panelNomor, sebelumnya, berikutnya, ulangBtn
-  };
-
-  for (const [nama, elemen] of Object.entries(elemenWajib)) {
-    if (!elemen) {
-      alert("Elemen HTML tidak ditemukan: " + nama);
-      return;
-    }
+  if (!mapel || !materi) {
+    statusTeks.textContent = "Isi mata pelajaran dan kisi-kisi terlebih dahulu.";
+    return;
   }
 
-  // ==================================
-  // DATA UJIAN
-  // ==================================
+  tombolBuat.disabled = true;
+  tombolBuat.textContent = "SEDANG MEMBUAT SOAL...";
+  statusTeks.textContent = "AI sedang menyusun soal. Mohon tunggu.";
 
-  let daftarSoal = [];
-  let jawaban = {};
-  let indeks = 0;
-  let waktuTersisa = 0;
-  let intervalTimer = null;
+  try {
+    const respons = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        mapel,
+        kelas,
+        jumlah,
+        materi
+      })
+    });
 
-  // ==================================
-  // PILIHAN KELAS
-  // ==================================
+    const data = await respons.json();
 
-  function isiKelas() {
-    const lama = kelas.value;
-    kelas.innerHTML = "";
-
-    let awal = 1;
-    let akhir = 6;
-
-    if (jenjang.value !== "SD/MI") {
-      awal = 7;
-      akhir = 9;
+    if (!respons.ok) {
+      throw new Error(data.error || data.message || "Gagal membuat soal.");
     }
 
-    if (
-      jenjang.value === "SMA/MA" ||
-      jenjang.value === "SMK"
-    ) {
-      awal = 10;
-      akhir = 12;
+    daftarSoal = ambilSoal(data);
+
+    if (daftarSoal.length === 0) {
+      throw new Error("AI belum memberikan daftar soal yang bisa dibaca.");
     }
 
-    for (let i = awal; i <= akhir; i++) {
-      const opsi = document.createElement("option");
-      opsi.value = i;
-      opsi.textContent = "Kelas " + i;
-      kelas.appendChild(opsi);
-    }
+    jawabanUser = Array(daftarSoal.length).fill(null);
+    nomorAktif = 0;
 
-    if ([...kelas.options].some(o => o.value === lama)) {
-      kelas.value = lama;
-    }
+    beranda.hidden = true;
+    halamanHasil.hidden = true;
+    halamanUjian.hidden = false;
+
+    document.getElementById("judulUjian").textContent =
+      mapel + " - Kelas " + kelas;
+
+    mulaiTimer();
+    tampilkanSoal();
+
+  } catch (error) {
+    statusTeks.textContent = "Gagal: " + error.message;
+  } finally {
+    tombolBuat.disabled = false;
+    tombolBuat.textContent = "BUAT SOAL DENGAN AI";
   }
+}
 
-  jenjang.addEventListener("change", isiKelas);
-  isiKelas();
+function ambilSoal(data) {
+  let hasil = data;
 
-  // ==================================
-  // ACAK SOAL
-  // ==================================
-
-  function acak(array) {
-    const hasil = [...array];
-
-    for (let i = hasil.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-
-      [hasil[i], hasil[j]] =
-        [hasil[j], hasil[i]];
-    }
-
-    return hasil;
-  }
-
-  // ==================================
-  // MEMBACA SOAL DARI WORKER
-  // ==================================
-
-  function normalisasi(data) {
-    let soal = data.questions;
-
-    if (!Array.isArray(soal)) {
-      throw new Error(
-        "Daftar soal tidak ditemukan dari Worker."
-      );
-    }
-
-    return soal.map(item => {
-      let opsi = item.options || {};
-
-      if (Array.isArray(opsi)) {
-        opsi = {
-          A: opsi[0],
-          B: opsi[1],
-          C: opsi[2],
-          D: opsi[3]
-        };
-      }
-
-      return {
-        question: item.question || "",
-        options: {
-          A: opsi.A || "",
-          B: opsi.B || "",
-          C: opsi.C || "",
-          D: opsi.D || ""
-        },
-        answer: String(
-          item.answer || ""
-        ).toUpperCase().trim(),
-        explanation: item.explanation || ""
-      };
-    }).filter(s =>
-      s.question &&
-      s.options.A &&
-      s.options.B &&
-      s.options.C &&
-      s.options.D &&
-      ["A", "B", "C", "D"].includes(s.answer)
-    );
-  }
-
-  // ==================================
-  // MEMBUAT SOAL DENGAN AI
-  // ==================================
-
-  async function buatSoal() {
-    const namaMapel = mapel.value.trim();
-    const materi = kisiKisi.value.trim();
-
-    if (!namaMapel || !materi) {
-      status.textContent =
-        "Isi mata pelajaran dan materi terlebih dahulu.";
-      return;
-    }
-
-    generateBtn.disabled = true;
-    status.textContent =
-      "AI sedang membuat soal. Mohon tunggu...";
-
+  if (typeof hasil === "string") {
     try {
-      const response = await fetch(API_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          jenjang: jenjang.value,
-          kelas: kelas.value,
-          mapel: namaMapel,
-          jumlah: Number(jumlah.value),
-          kisiKisi: materi
-        })
-      });
-
-      const data = await response.json();
-
-      if (!response.ok || data.success === false) {
-        throw new Error(
-          data.error || "Worker gagal membuat soal."
-        );
+      hasil = JSON.parse(hasil);
+    } catch {
+      const awal = hasil.indexOf("[");
+      const akhir = hasil.lastIndexOf("]");
+      if (awal !== -1 && akhir > awal) {
+        hasil = JSON.parse(hasil.slice(awal, akhir + 1));
       }
-
-      daftarSoal = acak(normalisasi(data));
-
-      if (daftarSoal.length === 0) {
-        throw new Error("Tidak ada soal yang valid.");
-      }
-
-      jawaban = {};
-      indeks = 0;
-
-      judulUjian.textContent = namaMapel;
-
-      panelNomor.hidden = true;
-      persiapan.hidden = true;
-      hasilPanel.hidden = true;
-      ujian.hidden = false;
-
-      mulaiTimer();
-      tampilkanSoal();
-
-      status.textContent = "";
-
-    } catch (error) {
-      status.textContent = "Gagal: " + error.message;
-
-    } finally {
-      generateBtn.disabled = false;
     }
   }
 
-  // ==================================
-  // MENAMPILKAN SOAL
-  // ==================================
+  if (hasil && hasil.questions) hasil = hasil.questions;
+  if (hasil && hasil.soal) hasil = hasil.soal;
+  if (hasil && hasil.data) hasil = hasil.data;
 
-  function tampilkanSoal() {
-    const soal = daftarSoal[indeks];
-
-    if (!soal) return;
-
-    infoSoal.textContent =
-      "Soal " + (indeks + 1) +
-      " dari " + daftarSoal.length;
-
-    pertanyaan.textContent = soal.question;
-    pilihan.innerHTML = "";
-
-    ["A", "B", "C", "D"].forEach(huruf => {
-      const label = document.createElement("label");
-      label.className = "pilihan";
-
-      const radio = document.createElement("input");
-      radio.type = "radio";
-      radio.name = "jawaban";
-      radio.value = huruf;
-      radio.checked = jawaban[indeks] === huruf;
-
-      radio.addEventListener("change", function () {
-        jawaban[indeks] = huruf;
-        tampilkanNomor();
-      });
-
-      const teks = document.createElement("span");
-      teks.textContent =
-        huruf + ". " + soal.options[huruf];
-
-      label.appendChild(radio);
-      label.appendChild(teks);
-
-      pilihan.appendChild(label);
-    });
-
-    sebelumnya.disabled = indeks === 0;
-
-    berikutnya.textContent =
-      indeks === daftarSoal.length - 1
-        ? "Selesaikan Ujian"
-        : "Berikutnya →";
-
-    progressBar.style.width =
-      ((indeks + 1) / daftarSoal.length * 100) + "%";
-
-    tampilkanNomor();
+  if (typeof hasil === "string") {
+    try {
+      hasil = JSON.parse(hasil);
+    } catch {
+      return [];
+    }
   }
 
-  // ==================================
-  // NOMOR SOAL DI DALAM MENU ☰
-  // ==================================
+  return Array.isArray(hasil) ? hasil : [];
+}
 
-  function tampilkanNomor() {
-    nomorSoal.innerHTML = "";
+function tampilkanSoal() {
+  const soal = daftarSoal[nomorAktif];
+  if (!soal) return;
 
-    daftarSoal.forEach((soal, i) => {
-      const tombol = document.createElement("button");
+  document.getElementById("nomorSoal").textContent =
+    "Soal " + (nomorAktif + 1) + " dari " + daftarSoal.length;
 
-      tombol.type = "button";
-      tombol.className = "nomor-tombol";
-      tombol.textContent = i + 1;
+  document.getElementById("pertanyaan").textContent =
+    soal.pertanyaan || soal.question || soal.soal || "Pertanyaan tidak tersedia.";
 
-      if (i === indeks) {
-        tombol.classList.add("aktif");
-      }
+  const pilihan = document.getElementById("pilihan");
+  pilihan.innerHTML = "";
 
-      if (jawaban[i]) {
-        tombol.classList.add("terjawab");
-      }
+  let opsi = soal.pilihan || soal.options || soal.opsi;
 
-      tombol.addEventListener("click", function () {
-        indeks = i;
-
-        // Tutup menu setelah nomor dipilih
-        panelNomor.hidden = true;
-
-        tampilkanSoal();
-      });
-
-      nomorSoal.appendChild(tombol);
-    });
+  if (!Array.isArray(opsi) && soal.A) {
+    opsi = [soal.A, soal.B, soal.C, soal.D];
   }
 
-  // ==================================
-  // BUKA DAN TUTUP MENU ☰
-  // ==================================
+  if (!Array.isArray(opsi)) opsi = [];
 
-  menuNomorBtn.addEventListener("click", function () {
-    panelNomor.hidden = !panelNomor.hidden;
+  opsi.forEach((teks, index) => {
+    const tombol = document.createElement("button");
+    tombol.type = "button";
+    tombol.textContent =
+      typeof teks === "object"
+        ? (teks.teks || teks.text || teks.jawaban || "")
+        : teks;
+
+    if (jawabanUser[nomorAktif] === index) {
+      tombol.classList.add("terpilih");
+    }
+
+    tombol.addEventListener("click", () => {
+      jawabanUser[nomorAktif] = index;
+      tampilkanSoal();
+    });
+
+    pilihan.appendChild(tombol);
   });
 
-  // ==================================
-  // TIMER
-  // ==================================
+  document.getElementById("sebelumnya").disabled = nomorAktif === 0;
+  document.getElementById("berikutnya").disabled =
+    nomorAktif === daftarSoal.length - 1;
 
-  function mulaiTimer() {
-    clearInterval(intervalTimer);
+  tampilkanNomor();
+}
 
-    waktuTersisa = daftarSoal.length * 60;
+function tampilkanNomor() {
+  const daftar = document.getElementById("daftarNomor");
+  daftar.innerHTML = "";
 
+  daftarSoal.forEach((soal, index) => {
+    const tombol = document.createElement("button");
+    tombol.type = "button";
+    tombol.textContent = index + 1;
+
+    if (jawabanUser[index] !== null) {
+      tombol.style.background = "#16a34a";
+    }
+
+    if (index === nomorAktif) {
+      tombol.style.outline = "3px solid #f59e0b";
+    }
+
+    tombol.addEventListener("click", () => {
+      nomorAktif = index;
+      tampilkanSoal();
+      daftar.hidden = true;
+    });
+
+    daftar.appendChild(tombol);
+  });
+}
+
+document.getElementById("tombolNomor").addEventListener("click", () => {
+  const daftar = document.getElementById("daftarNomor");
+  daftar.hidden = !daftar.hidden;
+});
+
+document.getElementById("sebelumnya").addEventListener("click", () => {
+  if (nomorAktif > 0) {
+    nomorAktif--;
+    tampilkanSoal();
+  }
+});
+
+document.getElementById("berikutnya").addEventListener("click", () => {
+  if (nomorAktif < daftarSoal.length - 1) {
+    nomorAktif++;
+    tampilkanSoal();
+  }
+});
+
+document.getElementById("selesaiUjian").addEventListener("click", selesaiUjian);
+
+function mulaiTimer() {
+  clearInterval(intervalTimer);
+  waktu = daftarSoal.length * 60;
+  perbaruiTimer();
+
+  intervalTimer = setInterval(() => {
+    waktu--;
     perbaruiTimer();
 
-    intervalTimer = setInterval(function () {
-      waktuTersisa--;
-
-      perbaruiTimer();
-
-      if (waktuTersisa <= 0) {
-        selesaiUjian();
-      }
-    }, 1000);
-  }
-
-  function perbaruiTimer() {
-    const menit = Math.floor(waktuTersisa / 60);
-    const detik = waktuTersisa % 60;
-
-    timer.textContent =
-      String(menit).padStart(2, "0") +
-      ":" +
-      String(detik).padStart(2, "0");
-  }
-
-  // ==================================
-  // NAVIGASI SEBELUMNYA
-  // ==================================
-
-  sebelumnya.addEventListener("click", function () {
-    if (indeks > 0) {
-      indeks--;
-      tampilkanSoal();
-    }
-  });
-
-  // ==================================
-  // NAVIGASI BERIKUTNYA
-  // ==================================
-
-  berikutnya.addEventListener("click", function () {
-    if (indeks < daftarSoal.length - 1) {
-      indeks++;
-      tampilkanSoal();
-    } else {
+    if (waktu <= 0) {
       selesaiUjian();
     }
+  }, 1000);
+}
+
+function perbaruiTimer() {
+  const menit = Math.floor(waktu / 60);
+  const detik = waktu % 60;
+
+  document.getElementById("timer").textContent =
+    "Waktu: " +
+    String(menit).padStart(2, "0") + ":" +
+    String(detik).padStart(2, "0");
+}
+
+function selesaiUjian() {
+  clearInterval(intervalTimer);
+
+  let benar = 0;
+  const pembahasan = document.getElementById("pembahasan");
+  pembahasan.innerHTML = "";
+
+  daftarSoal.forEach((soal, index) => {
+    const kunci = soal.kunci || soal.jawaban || soal.answer;
+    const opsi = soal.pilihan || soal.options || soal.opsi || [];
+
+    let indeksBenar = -1;
+
+    if (typeof kunci === "number") {
+      indeksBenar = kunci;
+    } else if (typeof kunci === "string") {
+      const huruf = kunci.trim().toUpperCase();
+      if (/^[A-D]$/.test(huruf)) {
+        indeksBenar = huruf.charCodeAt(0) - 65;
+      } else {
+        indeksBenar = opsi.findIndex(item =>
+          String(typeof item === "object" ? item.teks || item.text : item)
+            .toLowerCase() === huruf.toLowerCase()
+        );
+      }
+    }
+
+    const betul = jawabanUser[index] === indeksBenar;
+    if (betul) benar++;
+
+    const bagian = document.createElement("div");
+    bagian.style.padding = "12px";
+    bagian.style.borderBottom = "1px solid #ddd";
+
+    const judul = document.createElement("strong");
+    judul.textContent = (index + 1) + ". " +
+      (soal.pertanyaan || soal.question || soal.soal || "");
+    bagian.appendChild(judul);
+
+    const hasil = document.createElement("p");
+    hasil.textContent = betul ? "Benar" : "Belum tepat";
+    hasil.style.color = betul ? "green" : "red";
+    bagian.appendChild(hasil);
+
+    const keterangan = document.createElement("p");
+    keterangan.textContent = "Kunci jawaban: " +
+      (typeof kunci === "string" || typeof kunci === "number" ? kunci : "-");
+    bagian.appendChild(keterangan);
+
+    if (soal.pembahasan || soal.explanation) {
+      const alasan = document.createElement("p");
+      alasan.textContent = soal.pembahasan || soal.explanation;
+      bagian.appendChild(alasan);
+    }
+
+    pembahasan.appendChild(bagian);
   });
 
-  // ==================================
-  // SELESAIKAN UJIAN
-  // ==================================
+  const nilai = Math.round((benar / daftarSoal.length) * 100);
 
-  function selesaiUjian() {
-    clearInterval(intervalTimer);
+  document.getElementById("nilaiAkhir").textContent =
+    "Nilai: " + nilai + " (" + benar + "/" + daftarSoal.length + " benar)";
 
-    panelNomor.hidden = true;
-    ujian.hidden = true;
-    hasilPanel.hidden = false;
+  halamanUjian.hidden = true;
+  halamanHasil.hidden = false;
+}
 
-    let benar = 0;
-
-    const daftarPembahasan =
-      document.createElement("div");
-
-    daftarSoal.forEach((soal, i) => {
-      const pilihanUser = jawaban[i] || "-";
-      const betul = pilihanUser === soal.answer;
-
-      if (betul) benar++;
-
-      const kotak = document.createElement("div");
-      kotak.style.borderBottom = "1px solid #ddd";
-      kotak.style.padding = "12px 0";
-
-      const judul = document.createElement("b");
-      judul.textContent = "Soal " + (i + 1);
-
-      const isi = document.createElement("p");
-      isi.textContent = soal.question;
-
-      const jawabanUser = document.createElement("p");
-      jawabanUser.textContent =
-        "Jawaban kamu: " + pilihanUser;
-
-      const jawabanBenar = document.createElement("p");
-      jawabanBenar.textContent =
-        "Jawaban benar: " + soal.answer;
-
-      const hasil = document.createElement("b");
-      hasil.textContent =
-        betul ? "Benar" : "Belum tepat";
-
-      const pembahasan = document.createElement("p");
-      pembahasan.textContent =
-        "Pembahasan: " + soal.explanation;
-
-      kotak.append(
-        judul,
-        isi,
-        jawabanUser,
-        jawabanBenar,
-        hasil,
-        pembahasan
-      );
-
-      daftarPembahasan.appendChild(kotak);
-    });
-
-    const nilai = Math.round(
-      benar / daftarSoal.length * 100
-    );
-
-    $("hasilNilai").textContent =
-      nilai + " / 100 (" +
-      benar + " benar dari " +
-      daftarSoal.length + " soal)";
-
-    $("pembahasan").innerHTML = "";
-    $("pembahasan").appendChild(daftarPembahasan);
-  }
-
-  // ==================================
-  // KEMBALI KE PERSIAPAN
-  // ==================================
-
-  ulangBtn.addEventListener("click", function () {
-    clearInterval(intervalTimer);
-
-    daftarSoal = [];
-    jawaban = {};
-    indeks = 0;
-
-    hasilPanel.hidden = true;
-    ujian.hidden = true;
-    persiapan.hidden = false;
-
-    status.textContent = "";
-  });
-
-  // ==================================
-  // TOMBOL BUAT SOAL
-  // ==================================
-
-  generateBtn.addEventListener("click", buatSoal);
-
-  });
+document.getElementById("ulangUjian").addEventListener("click", () => {
+  clearInterval(intervalTimer);
+  halamanHasil.hidden = true;
+  halamanUjian.hidden = true;
+  beranda.hidden = false;
+  statusTeks.textContent = "";
+});
