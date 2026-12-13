@@ -4,130 +4,81 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SIMULASI TES SAS</title>
+  <title>SIMULASI TES SAS - BY DAPZZ</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <header class="header">
+  <header>
     <h1>SIMULASI TES SAS</h1>
-<p>Platform latihan ujian berbasis AI</p>
-<p class="creator">BY DAPZZ</p>
+    <p>BY DAPZZ</p>
   </header>
 
-  <main class="container">
+  <main>
+    <section id="beranda">
+      <h2>Selamat Datang!</h2>
+      <p>Latihan soal sekolah dengan bantuan AI.</p>
 
-    <section id="persiapan" class="panel">
-      <h2>Persiapan Ujian</h2>
-
-      <label for="jenjang">Jenjang</label>
-      <select id="jenjang">
-        <option value="SD/MI">SD/MI</option>
-        <option value="SMP/MTs" selected>SMP/MTs</option>
-        <option value="SMA/MA">SMA/MA</option>
-        <option value="SMK">SMK</option>
-      </select>
+      <label for="mataPelajaran">Mata Pelajaran</label>
+      <input id="mataPelajaran" type="text" placeholder="Contoh: IPA">
 
       <label for="kelas">Kelas</label>
       <select id="kelas">
-        <option value="8">Kelas 8</option>
+        <option value="7">Kelas 7</option>
+        <option value="8" selected>Kelas 8</option>
+        <option value="9">Kelas 9</option>
+        <option value="10">Kelas 10</option>
+        <option value="11">Kelas 11</option>
+        <option value="12">Kelas 12</option>
       </select>
 
-      <label for="mapel">Mata Pelajaran</label>
-      <input id="mapel" type="text" placeholder="Contoh: IPA">
-
-      <label for="jumlah">Jumlah Soal</label>
-      <select id="jumlah">
+      <label for="jumlahSoal">Jumlah Soal</label>
+      <select id="jumlahSoal">
         <option value="10">10 Soal</option>
         <option value="20">20 Soal</option>
-        <option value="30">30 Soal</option>
-        <option value="40">40 Soal</option>
+        <option value="40" selected>40 Soal</option>
       </select>
 
       <label for="kisiKisi">Kisi-kisi / Materi</label>
-      <textarea id="kisiKisi" rows="6"
-        placeholder="Masukkan kisi-kisi atau materi ujian..."></textarea>
+      <textarea id="kisiKisi" placeholder="Masukkan materi atau kisi-kisi soal..."></textarea>
 
-      <button id="generateBtn" type="button">
-        BUAT SOAL DENGAN AI
-      </button>
-
+      <button id="buatSoal" type="button">BUAT SOAL DENGAN AI</button>
       <p id="status"></p>
     </section>
 
-    <section id="ujian" class="panel" hidden>
+    <section id="halamanUjian" hidden>
       <div class="ujian-header">
         <div>
           <h2 id="judulUjian">Ujian</h2>
-          <p id="infoSoal">Soal 1 dari 10</p>
+          <p id="timer">Waktu: 00:00</p>
         </div>
-        <div id="timer">00:00</div>
-
-<div class="menu-nomor-wrapper">
-  <button id="menuNomorBtn" type="button">
-    ☰
-  </button>
-
-  <div id="panelNomor" class="panel-nomor" hidden>
-    <h4>Daftar Nomor</h4>
-    <div id="nomorSoal" class="nomor-soal"></div>
-  </div>
-</div>
-      </div
-
-      <div class="progress">
-        <div id="progressBar"></div>
+        <div class="menu-nomor-wrapper">
+          <button id="tombolNomor" type="button">☰ Nomor</button>
+          <div id="daftarNomor" hidden></div>
+        </div>
       </div>
 
-       <div class="area-ujian">
+      <p id="nomorSoal">Soal 1</p>
+      <h3 id="pertanyaan">Pertanyaan akan muncul di sini.</h3>
+      <div id="pilihan"></div>
 
-  <div class="soal-area">
-    <h3 id="pertanyaan"></h3>
-    <div id="pilihan"></div>
-  </div>
-
-  <div class="navigasi-nomor">
-    <h4>Nomor Soal</h4>
-    <div id="nomorSoal" class="nomor-soal"></div>
-  </div>
-
-       </div>
-      <div class="soal-area">
-        <h3 id="pertanyaan"></h3>
-        <div id="pilihan"></div>
+      <div class="navigasi">
+        <button id="sebelumnya" type="button">← Sebelumnya</button>
+        <button id="berikutnya" type="button">Berikutnya →</button>
+        <button id="selesaiUjian" type="button">SELESAI UJIAN</button>
       </div>
-
-      
-<div class="navigasi">
-  <button id="sebelumnya" type="button">
-    ← Sebelumnya
-  </button>
-
-  <button id="berikutnya" type="button">
-    Berikutnya →
-  </button>
-
-  <button id="selesaiUjian" type="button">
-    SELESAI UJIAN
-  </button>
-</div>
-
     </section>
 
-    <section id="hasilPanel" class="panel" hidden>
-      <h2>Hasil Ujian</h2>
-      <div id="hasilNilai"></div>
+    <section id="halamanHasil" hidden>
+      <h2>HASIL UJIAN</h2>
+      <h3 id="nilaiAkhir">Nilai: 0</h3>
       <div id="pembahasan"></div>
-
-      <button id="ulangBtn" type="button">
-        KEMBALI KE PERSIAPAN
-      </button>
+      <button id="ulangUjian" type="button">KEMBALI</button>
     </section>
-
   </main>
 
   <footer>
-    <p>SIMULASI TES SAS © 2026</p>
+    SIMULASI TES SAS - BY DAPZZ
   </footer>
 
   <script src="script.js"></script>
